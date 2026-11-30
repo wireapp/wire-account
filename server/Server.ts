@@ -47,8 +47,21 @@ class Server {
     this.app = express();
     this.config = {...config};
 
-    if (this.config.SERVER.ENVIRONMENT === 'production' && !this.config.SERVER.APP_BASE.startsWith('https')) {
-      throw new Error(`Config variable 'APP_BASE' must be protocol https but is '${this.config.SERVER.APP_BASE}'`);
+    if (this.config.SERVER.ENVIRONMENT === 'production') {
+      const missing = Object.entries({
+        APP_BASE: this.config.SERVER.APP_BASE,
+        BACKEND_REST: this.config.CLIENT.BACKEND_REST,
+      })
+        .filter(([, value]) => !value)
+        .map(([name]) => name);
+      if (missing.length) {
+        throw new Error(
+          `Config variable(s) ${missing.join(', ')} not set: the deployment has to provide them, there is no default`,
+        );
+      }
+      if (!this.config.SERVER.APP_BASE.startsWith('https')) {
+        throw new Error(`Config variable 'APP_BASE' must be protocol https but is '${this.config.SERVER.APP_BASE}'`);
+      }
     }
 
     this.server = undefined;
