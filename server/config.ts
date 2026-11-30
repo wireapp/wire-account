@@ -50,7 +50,7 @@ function readFile(path: string, fallback?: string): string {
 const nodeEnvironment = process.env.NODE_ENV || 'production';
 
 const defaultCSP = {
-  connectSrc: ["'self'", 'https://*.wire.com', 'https://*.zinfra.io'],
+  connectSrc: ["'self'"],
   defaultSrc: ["'self'"],
   fontSrc: ["'self'"],
   frameSrc: ["'self'"],

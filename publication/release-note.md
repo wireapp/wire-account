@@ -29,6 +29,7 @@ Dependency updates for known vulnerabilities in third-party packages. The histor
 ### Changes
 
 - Configuration defaults: [`server/.env.defaults`](https://github.com/wireapp/wire-account/blob/dev/server/.env.defaults) is now a file of this repository, shipped as is in the image and in the deployment bundle. The values that depend on the environment are empty in it. The server no longer starts in production without `APP_BASE` and `BACKEND_REST`.
+- Content-Security-Policy: `connect-src` no longer allows `https://*.wire.com` and `https://*.zinfra.io` on its own. It holds the origin of the pages, `BACKEND_REST` and `CSP_EXTRA_CONNECT_SRC`.
 - The server's process manager `pm2`, used by `start:prod`, moves from 6 to 7, and express from 4.21 to 4.22: [#6591](https://github.com/wireapp/wire-account/pull/6591)
 - The chart is now `apiVersion: v2` and sets `kubeVersion` to `>=1.24.0-0`; its version is set at release time: [`2a2068c5`](https://github.com/wireapp/wire-account/commit/2a2068c5)
 - New release pipeline: prepare, approve, publish. The old test environment deployment is removed: [#6582](https://github.com/wireapp/wire-account/pull/6582), [#6581](https://github.com/wireapp/wire-account/pull/6581), [#6599](https://github.com/wireapp/wire-account/pull/6599)
