@@ -14868,9 +14868,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-router@npm:7.18.2":
-  version: 7.18.2
-  resolution: "react-router@npm:7.18.2"
+"react-router@npm:7.18.5":
+  version: 7.18.5
+  resolution: "react-router@npm:7.18.5"
   dependencies:
     cookie: ^1.0.1
     set-cookie-parser: ^2.6.0
@@ -14880,7 +14880,7 @@ __metadata:
   peerDependenciesMeta:
     react-dom:
       optional: true
-  checksum: 945d24fd3ec7f113f384fde00463fd75b7f1cf5bf76fc2cd1f46cfc2c5610516c538ec55f9294d11a72988179949ed1b8470e4b2571d4b7031016f83c55f51cc
+  checksum: 1f0098ac2203327fba9780a7332108b5a120d57a290e8b0926b86d14e293c715555178bd553c64b2f2a249407997a16dda0bda3a6037f5b91201e8700a285f09
   languageName: node
   linkType: hard
 
@@ -17932,7 +17932,7 @@ __metadata:
     react: 18.3.1
     react-dom: 18.3.1
     react-i18next: 11.18.6
-    react-router: 7.18.2
+    react-router: 7.18.5
     react-router-dom: 6.30.6
     simple-git: 4.1.0
     sort-json: 2.0.1
