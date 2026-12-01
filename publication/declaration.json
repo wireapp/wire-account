@@ -7,9 +7,9 @@
   "changes": [
     {
       "kind": "changed",
-      "description": "Third-party libraries are updated: cross-spawn moves from 7.0.5 to 7.1.2.",
+      "description": "Third-party libraries are updated: react-router moves from 7.18.2 to 7.18.5, webpack-dev-middleware from 7.4.5 to 7.4.6 and cross-spawn from 7.0.5 to 7.1.2.",
       "breaking": false,
-      "links": ["https://github.com/wireapp/wire-account/pull/6608"]
+      "links": ["https://github.com/wireapp/wire-account/pull/6607", "https://github.com/wireapp/wire-account/pull/6609", "https://github.com/wireapp/wire-account/pull/6608"]
     },
     {
       "kind": "changed",
