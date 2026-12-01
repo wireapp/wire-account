@@ -159,9 +159,9 @@ jobs:
         if: github.ref == 'refs/heads/dev'
         uses: wireapp/wire-rm-actions/notify-rm@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
-          rm-staging-url: ${{ vars.RM_STAGING_URL }}
+          rm-staging-url: ${{ secrets.RM_STAGING_URL }}
           rm-staging-audience: wire-release-manager-staging
-          rm-prod-url: ${{ vars.RM_PROD_URL }}
+          rm-prod-url: ${{ secrets.RM_PROD_URL }}
           rm-prod-audience: wire-release-manager-prod
           component: account-pages
           version: ${{ needs.build.outputs.version }}

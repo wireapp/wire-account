@@ -47,7 +47,14 @@ on:
       # Declared explicitly rather than relying on `secrets: inherit` in the
       # caller: publication needs exactly these, and least privilege means it
       # must not receive every other repository secret. The release managers
-      # need none: `notify-rm` authenticates with the OIDC token of the job.
+      # need their URLs only: `notify-rm` authenticates with the OIDC token of
+      # the job.
+      RM_STAGING_URL:
+        description: 'Base URL of the staging release manager; empty skips its declaration'
+        required: false
+      RM_PROD_URL:
+        description: 'Base URL of the prod release manager; empty skips its declaration'
+        required: false
       OTTO_THE_BOT_GH_TOKEN:
         description: 'Checkout token; also pushes the release/X.Y maintenance branch'
         required: true
@@ -402,9 +409,9 @@ jobs:
         with:
           # Both release managers in OIDC mode: a GitHub OIDC token of this job for each
           # audience, no stored secret. An unset URL is skipped, a failure only warns.
-          rm-staging-url: ${{ vars.RM_STAGING_URL }}
+          rm-staging-url: ${{ secrets.RM_STAGING_URL }}
           rm-staging-audience: wire-release-manager-staging
-          rm-prod-url: ${{ vars.RM_PROD_URL }}
+          rm-prod-url: ${{ secrets.RM_PROD_URL }}
           rm-prod-audience: wire-release-manager-prod
           component: account-pages
           version: ${{ steps.verify.outputs.version }}
