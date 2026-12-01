@@ -7,8 +7,9 @@
 Requirements: the Node.js version of [`.nvmrc`](.nvmrc) and Yarn (the version is pinned in `package.json`).
 
 1. Run `yarn`
+1. Copy `server/.env.localhost` to `server/.env`
 1. Run `yarn start`
-1. Open [http://localhost:8081/](http://localhost:8081/)
+1. Open [https://local.zinfra.io:8082/](https://local.zinfra.io:8082/)
 
 If you would like your browser to trust the certificate from "local.zinfra.io":
 
@@ -17,6 +18,23 @@ If you would like your browser to trust the certificate from "local.zinfra.io":
 3. Run `mkcert -install`
 
 Before pushing, `yarn lint` and `yarn test` are what the CI runs.
+
+## Configuration
+
+The server reads its configuration from environment variables. [`server/.env.defaults`](server/.env.defaults) lists every variable with its default, and is shipped as is in the container image and in the Elastic Beanstalk bundle: there is one artifact for all environments, and no configuration is fetched from another repository at build time.
+
+The values that depend on the environment are empty in that file, so each deployment sets them itself:
+
+| Variable | Needed for |
+| --- | --- |
+| `APP_BASE`, `BACKEND_REST` | Required. The server does not start in production without them. The Helm chart sets both from `config.externalUrls`. |
+| `URL_WEBAPP_BASE`, `URL_TEAMS_BASE`, `URL_WEBSITE_BASE` | The links to the web application, to team settings and to the website. |
+| `URL_IMPRINT` | The imprint link of the footer, left out when empty. |
+| `CSP_EXTRA_*` | The sources the pages may load from, besides their own origin and the backend. |
+| `IS_SELF_HOSTED` | `true` by default. Only the public Wire cloud sets it to `false`. |
+| `COUNTLY_SERVER_URL`, `COUNTLY_API_KEY` | Telemetry, off when empty. |
+
+With the Helm chart they go in `envVars`, on Elastic Beanstalk in the environment properties, and for local development in `server/.env`.
 
 ## CI and deployment
 

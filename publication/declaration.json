@@ -2,7 +2,7 @@
   "schemaVersion": "wire.component-release/v1alpha2",
   "component": "account-pages",
   "version": "2.11.3",
-  "summary": "Fixes the Delete account button, which looked disabled while it was active, updates third-party libraries to close known vulnerabilities and is the first release cut with the new release pipeline. Nothing to do before upgrading.",
+  "summary": "Fixes the Delete account button, which looked disabled while it was active, updates third-party libraries to close known vulnerabilities and is the first release cut with the new release pipeline. The image no longer carries Wire cloud configuration defaults: before upgrading, check that your values set URL_WEBAPP_BASE, URL_TEAMS_BASE and URL_WEBSITE_BASE.",
   "upgrade_from": ">=2.10.0",
   "changes": [
     {
@@ -10,6 +10,12 @@
       "description": "Delete account page: the Delete account button no longer looks disabled while it is active; it uses the red cancel style.",
       "breaking": false,
       "links": ["https://wearezeta.atlassian.net/browse/WPB-23643", "https://github.com/wireapp/wire-account/pull/6510"]
+    },
+    {
+      "kind": "changed",
+      "description": "The configuration defaults are now part of this repository (server/.env.defaults) and are the same in every artifact; they are no longer copied from the Wire cloud configuration repositories at build time. The values that depend on the environment are empty by default. Before upgrading, set URL_WEBAPP_BASE, URL_TEAMS_BASE and URL_WEBSITE_BASE in envVars if your values do not have them yet, and review the keys listed under configuration. The server no longer starts in production without APP_BASE and BACKEND_REST, which the Helm chart sets from config.externalUrls.",
+      "breaking": true,
+      "links": ["https://github.com/wireapp/wire-account/blob/dev/server/.env.defaults"]
     },
     {
       "kind": "security",
@@ -42,5 +48,76 @@
     }
   ],
   "migrations": [],
-  "configuration": []
+  "configuration": [
+    {
+      "key": "APP_BASE",
+      "change": "changed",
+      "required": true,
+      "default": null,
+      "description": "No default any more, and the server refuses to start in production without it. The Helm chart sets it from config.externalUrls.appHost: nothing to do for a chart deployment."
+    },
+    {
+      "key": "BACKEND_REST",
+      "change": "changed",
+      "required": true,
+      "default": null,
+      "description": "No default any more, and the server refuses to start in production without it. The Helm chart sets it from config.externalUrls.backendRest: nothing to do for a chart deployment."
+    },
+    {
+      "key": "URL_WEBAPP_BASE",
+      "change": "changed",
+      "required": true,
+      "default": "",
+      "description": "The image used to carry a Wire cloud address. Set it to the URL of your web application: the links that open a conversation in the browser or go back to the login page are built from it."
+    },
+    {
+      "key": "URL_TEAMS_BASE",
+      "change": "changed",
+      "required": true,
+      "default": "",
+      "description": "The image used to carry a Wire cloud address. Set it to the URL of your team settings, opened at the end of the migration of a personal account to a team."
+    },
+    {
+      "key": "URL_WEBSITE_BASE",
+      "change": "changed",
+      "required": true,
+      "default": "",
+      "description": "The image used to carry a Wire cloud address. Set it to the URL of your website: the home page of the account pages redirects there. When it is empty the home page stays in place and shows no redirection."
+    },
+    {
+      "key": "URL_IMPRINT",
+      "change": "changed",
+      "required": false,
+      "default": "",
+      "description": "The image used to link the Wire imprint in the footer. Empty by default now, which leaves the link out; set it to show your own imprint."
+    },
+    {
+      "key": "IS_SELF_HOSTED",
+      "change": "changed",
+      "required": false,
+      "default": "true",
+      "description": "The default is now true in every artifact; images built with the Wire cloud production configuration had false. Nothing to do for a self-hosted installation; only the public Wire cloud sets it to false."
+    },
+    {
+      "key": "CSP_EXTRA_CONNECT_SRC",
+      "change": "changed",
+      "required": false,
+      "default": "",
+      "description": "Empty by default; images built with the Wire cloud production configuration allowed https://*.wire.com. Keep the value of your installation, as before."
+    },
+    {
+      "key": "CSP_EXTRA_IMG_SRC",
+      "change": "changed",
+      "required": false,
+      "default": "",
+      "description": "Empty by default; images built with the Wire cloud production configuration allowed https://*.wire.com and an analytics host of the Wire cloud. Keep the value of your installation, as before."
+    },
+    {
+      "key": "CSP_EXTRA_SCRIPT_SRC",
+      "change": "changed",
+      "required": false,
+      "default": "",
+      "description": "Empty by default; images built with the Wire cloud production configuration allowed inline scripts and an analytics host of the Wire cloud. Keep the value of your installation, as before."
+    }
+  ]
 }

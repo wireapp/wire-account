@@ -29,11 +29,6 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
 
-      - name: Authenticate git clone
-        env:
-          GH_TOKEN: ${{ secrets.OTTO_THE_BOT_GH_TOKEN }}
-        run: printf 'machine github.com\n  login %s\n' "$GH_TOKEN" > ~/.netrc
-
       - name: Install JS dependencies
         run: yarn --immutable
 
