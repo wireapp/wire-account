@@ -15,12 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Create PR to branch
-        uses: gorillio/github-action-cherry-pick@master
+        uses: gorillio/github-action-cherry-pick@09e13d4615618ac7c3f86417f4a20de77828966e # master, last commit 2023-07-26
         with:
           pr_branch: 'dev'
         env:

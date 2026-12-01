@@ -2,7 +2,7 @@
   "schemaVersion": "wire.component-release/v1alpha2",
   "component": "account-pages",
   "version": "2.11.3",
-  "summary": "Fixes the Delete account button, which looked disabled while it was active, updates third-party libraries to close known vulnerabilities and is the first release cut with the new release pipeline. The image no longer carries Wire cloud configuration defaults: before upgrading, check that your values set URL_WEBAPP_BASE, URL_TEAMS_BASE and URL_WEBSITE_BASE.",
+  "summary": "Fixes the Delete account button, which looked disabled while it was active, updates third-party libraries and is the first release cut with the new release pipeline. The image no longer carries Wire cloud configuration defaults: before upgrading, check that your values set URL_WEBAPP_BASE, URL_TEAMS_BASE and URL_WEBSITE_BASE.",
   "upgrade_from": ">=2.10.0",
   "changes": [
     {
@@ -13,13 +13,13 @@
     },
     {
       "kind": "changed",
-      "description": "The configuration defaults are now part of this repository (server/.env.defaults) and are the same in every artifact; they are no longer copied from the Wire cloud configuration repositories at build time. The values that depend on the environment are empty by default. Before upgrading, set URL_WEBAPP_BASE, URL_TEAMS_BASE and URL_WEBSITE_BASE in envVars if your values do not have them yet, and review the keys listed under configuration. The server no longer starts in production without APP_BASE and BACKEND_REST, which the Helm chart sets from config.externalUrls.",
+      "description": "The configuration defaults are now part of this repository (server/.env.defaults) and are the same in every artifact; they are no longer copied from the Wire cloud configuration repositories at build time. The values that depend on the environment are empty by default. Before upgrading, set URL_WEBAPP_BASE, URL_TEAMS_BASE and URL_WEBSITE_BASE in envVars if your values do not have them yet, and review the keys listed under configuration. The server no longer starts in production without APP_BASE and BACKEND_REST, which the Helm chart sets from config.externalUrls. Its Content-Security-Policy no longer allows connections to https://*.wire.com and https://*.zinfra.io on its own: connect-src holds the origin of the pages, BACKEND_REST and CSP_EXTRA_CONNECT_SRC.",
       "breaking": true,
-      "links": ["https://github.com/wireapp/wire-account/blob/dev/server/.env.defaults"]
+      "links": ["https://github.com/wireapp/wire-account/blob/dev/server/.env.defaults", "https://github.com/wireapp/wire-account/pull/6604"]
     },
     {
-      "kind": "security",
-      "description": "Third-party libraries of the web app and of the server are updated to close known vulnerabilities, including express, body-parser and handlebars on the server.",
+      "kind": "changed",
+      "description": "Third-party libraries of the web app and of the server are updated, mostly transitive ones. On the server, express moves from 4.21 to 4.22, handlebars to 4.7.10 and the process manager pm2, used by the start:prod script, from version 6 to 7. No configuration change.",
       "breaking": false,
       "links": [
         "https://github.com/wireapp/wire-account/pull/6591",
@@ -27,12 +27,6 @@
         "https://github.com/wireapp/wire-account/pull/6595",
         "https://github.com/wireapp/wire-account/pull/6596"
       ]
-    },
-    {
-      "kind": "changed",
-      "description": "The server's process manager pm2, used by the start:prod script, moves from version 6 to 7, and express from 4.21 to 4.22. No configuration change.",
-      "breaking": false,
-      "links": ["https://github.com/wireapp/wire-account/pull/6591"]
     },
     {
       "kind": "changed",
@@ -103,7 +97,7 @@
       "change": "changed",
       "required": false,
       "default": "",
-      "description": "Empty by default; images built with the Wire cloud production configuration allowed https://*.wire.com. Keep the value of your installation, as before."
+      "description": "Empty by default, and the server no longer adds https://*.wire.com and https://*.zinfra.io to connect-src by itself. The pages only call the backend, which BACKEND_REST already allows: keep the value of your installation, as before."
     },
     {
       "key": "CSP_EXTRA_IMG_SRC",
