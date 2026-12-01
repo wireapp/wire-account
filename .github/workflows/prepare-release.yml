@@ -397,7 +397,7 @@ jobs:
 
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: '3.12.2'
+          version: 'v4.3.0'
 
       - name: Package candidate Helm chart
         id: helm
@@ -644,9 +644,11 @@ jobs:
     # Passed explicitly, not via `secrets: inherit` — publication receives only
     # the credentials it uses (chart-repository AWS, the git token, the
     # wire-builds token and the Elastic Beanstalk keys for the staging
-    # deployment), never the repository's full secret set. Quay and the
-    # release managers take the OIDC token of the job.
+    # deployment) and the release manager URLs, never the repository's full
+    # secret set. Quay and the release managers take the OIDC token of the job.
     secrets:
+      RM_STAGING_URL: ${{ secrets.RM_STAGING_URL }}
+      RM_PROD_URL: ${{ secrets.RM_PROD_URL }}
       OTTO_THE_BOT_GH_TOKEN: ${{ secrets.OTTO_THE_BOT_GH_TOKEN }}
       CHARTS_WEBAPP_AUTOMATION_AWS_ACCESS_KEY_ID: ${{ secrets.CHARTS_WEBAPP_AUTOMATION_AWS_ACCESS_KEY_ID }}
       CHARTS_WEBAPP_AUTOMATION_AWS_SECRET_ACCESS_KEY: ${{ secrets.CHARTS_WEBAPP_AUTOMATION_AWS_SECRET_ACCESS_KEY }}
