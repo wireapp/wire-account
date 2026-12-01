@@ -81,13 +81,13 @@ jobs:
 
       - name: Login to quay.io with the OIDC token of the job
         id: quay
-        uses: wireapp/wire-rm-actions/quay-login@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/quay-login@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           robot: wire+gha_wire-account
 
       - name: Build and push the image
         id: push
-        uses: wireapp/wire-rm-actions/build-image@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/build-image@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           dockerfile: Dockerfile
           image: quay.io/wire/account
@@ -120,14 +120,14 @@ jobs:
 
       - name: Login to quay.io with the OIDC token of the job
         id: quay
-        uses: wireapp/wire-rm-actions/quay-login@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/quay-login@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           robot: wire+gha_wire-account
           docker-login: 'false'
 
       - name: Publish the chart to the dev channel
         id: chart
-        uses: wireapp/wire-rm-actions/publish-chart@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/publish-chart@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           chart-path: charts/account-pages
           version: ${{ needs.build.outputs.version }}
@@ -139,7 +139,7 @@ jobs:
       - name: Write the dev release manifest
         id: manifest
         continue-on-error: true
-        uses: wireapp/wire-rm-actions/release-manifest@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-manifest@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: write
           manifest: ${{ runner.temp }}/release-manifest.json
@@ -157,7 +157,7 @@ jobs:
 
       - name: Declare the dev build to the release managers
         if: github.ref == 'refs/heads/dev'
-        uses: wireapp/wire-rm-actions/notify-rm@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/notify-rm@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           rm-staging-url: ${{ vars.RM_STAGING_URL }}
           rm-staging-audience: wire-release-manager-staging

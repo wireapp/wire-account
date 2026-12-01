@@ -109,7 +109,7 @@ jobs:
       # contents of a non-repository workspace.
       - name: Resolve the draft release and download the candidate
         id: draft
-        uses: wireapp/wire-rm-actions/draft-release@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/draft-release@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: resolve
           version: ${{ inputs.version }}
@@ -123,7 +123,7 @@ jobs:
       # release note and declaration.
       - name: Verify the candidate against its release manifest
         id: verify
-        uses: wireapp/wire-rm-actions/release-manifest@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-manifest@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: verify
           manifest: ${{ steps.draft.outputs.manifest }}
@@ -170,7 +170,7 @@ jobs:
       # this job (ADR-0020). The robot token lasts one hour: obtained here, right before the pushes.
       - name: Login to quay.io with the OIDC token of the job
         id: quay
-        uses: wireapp/wire-rm-actions/quay-login@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/quay-login@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           robot: wire+gha_wire-account
 
@@ -197,7 +197,7 @@ jobs:
       # another digest a failure. The draft was already checked against a tag
       # that exists at another commit (resolve).
       - name: Promote the Docker image (no rebuild)
-        uses: wireapp/wire-rm-actions/promote-image@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/promote-image@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           repository: ${{ steps.verify.outputs.image-repository }}
           digest: ${{ steps.verify.outputs.image-digest }}
@@ -233,7 +233,7 @@ jobs:
       # landed is never pushed twice.
       - name: Publish the Helm chart to the OCI registry (Quay)
         id: oci_chart
-        uses: wireapp/wire-rm-actions/publish-chart@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/publish-chart@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           chart-file: ${{ steps.verify.outputs.chart-path }}
           chart-name: account-pages
@@ -311,7 +311,7 @@ jobs:
       # managers.
       - name: Complete the release manifest
         id: completed
-        uses: wireapp/wire-rm-actions/release-manifest@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-manifest@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: complete
           manifest: ${{ steps.draft.outputs.manifest }}
@@ -325,7 +325,7 @@ jobs:
       # unless a newer GA went out while the approval waited.
       - name: Publish the GitHub Release
         id: publish_release
-        uses: wireapp/wire-rm-actions/draft-release@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/draft-release@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: publish
           version: ${{ steps.verify.outputs.version }}
@@ -398,7 +398,7 @@ jobs:
 
       - name: Register the release with the release managers
         if: ${{ !cancelled() && steps.publish_release.outcome == 'success' }}
-        uses: wireapp/wire-rm-actions/notify-rm@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/notify-rm@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           # Both release managers in OIDC mode: a GitHub OIDC token of this job for each
           # audience, no stored secret. An unset URL is skipped, a failure only warns.
@@ -436,10 +436,11 @@ jobs:
       - name: Promote the Helm chart to the S3 repository (no rebuild)
         id: s3_chart
         if: ${{ !cancelled() && steps.publish_release.outcome == 'success' }}
-        uses: wireapp/wire-rm-actions/publish-chart-s3@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/publish-chart-s3@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           chart-file: ${{ steps.verify.outputs.chart-path }}
           s3-repository: charts-webapp
+          aws-region: eu-west-1
           aws-access-key-id: ${{ secrets.CHARTS_WEBAPP_AUTOMATION_AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.CHARTS_WEBAPP_AUTOMATION_AWS_SECRET_ACCESS_KEY }}
 
