@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           actionlint -version
-          actionlint -color .github/workflows/pr.yml .github/workflows/workflows-lint.yml .github/workflows/build.yml .github/workflows/dev.yml .github/workflows/eb-deploy.yml .github/workflows/deploy.yml .github/workflows/prepare-release.yml .github/workflows/publish-release.yml
+          actionlint -color .github/workflows/pr.yml .github/workflows/workflows-lint.yml .github/workflows/build.yml .github/workflows/dev.yml .github/workflows/eb-deploy.yml .github/workflows/deploy.yml .github/workflows/prepare-release.yml .github/workflows/publish-release.yml .github/workflows/dependabot-auto-merge.yml .github/workflows/sync_translations.yml
 
       - name: Install zizmor
         run: |
@@ -61,6 +61,9 @@ jobs:
         run: |
           set -euo pipefail
           zizmor --version
-          zizmor --offline --format github --min-severity medium --min-confidence medium .github/workflows/pr.yml .github/workflows/workflows-lint.yml .github/workflows/build.yml .github/workflows/dev.yml .github/workflows/eb-deploy.yml .github/workflows/deploy.yml .github/workflows/prepare-release.yml .github/workflows/publish-release.yml
+          # dependabot-auto-merge.yml is left out of this gate: it uses pull_request_target and
+          # checks the actor by name, which zizmor flags (dangerous-triggers, bot-conditions).
+          # It stays in the informational run below until that automation is reworked.
+          zizmor --offline --format github --min-severity medium --min-confidence medium .github/workflows/pr.yml .github/workflows/workflows-lint.yml .github/workflows/build.yml .github/workflows/dev.yml .github/workflows/eb-deploy.yml .github/workflows/deploy.yml .github/workflows/prepare-release.yml .github/workflows/publish-release.yml .github/workflows/sync_translations.yml
           echo "--- every finding, for information (does not fail the job):"
           zizmor --offline --format plain --no-exit-codes .github/workflows

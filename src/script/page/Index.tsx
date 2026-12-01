@@ -37,7 +37,7 @@ const Index = (props: Props) => {
       redirect = DOWNLOAD_IOS_URL;
     }
   }
-  if (!isEnvironment('development')) {
+  if (redirect && !isEnvironment('development')) {
     window.location.assign(redirect);
   }
   return (

@@ -38,10 +38,6 @@ on:
       sha256:
         description: 'sha256 of the bundle, wire-account.zip'
         value: ${{ jobs.build.outputs.sha256 }}
-    secrets:
-      OTTO_THE_BOT_GH_TOKEN:
-        description: 'Reads the configuration repositories during yarn install'
-        required: true
 
 permissions: {}
 
@@ -82,7 +78,7 @@ jobs:
       - name: Compute the version
         id: version
         if: inputs.version == ''
-        uses: wireapp/wire-rm-actions/version@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/version@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
 
       - name: Use the given version
         id: given
@@ -107,11 +103,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: yarn
-
-      - name: Authenticate git clone
-        env:
-          GH_TOKEN: ${{ secrets.OTTO_THE_BOT_GH_TOKEN }}
-        run: printf 'machine github.com\n  login %s\n' "$GH_TOKEN" > ~/.netrc
 
       - name: Install JS dependencies
         run: yarn --immutable

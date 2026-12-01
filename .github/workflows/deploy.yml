@@ -76,8 +76,6 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       retention_days: 7
-    secrets:
-      OTTO_THE_BOT_GH_TOKEN: ${{ secrets.OTTO_THE_BOT_GH_TOKEN }}
 
   # ── 3. FETCH RELEASE ARTIFACTS (release mode only) ──────────────────────────
   # Publication never rebuilds; deployment of a release must not either. The

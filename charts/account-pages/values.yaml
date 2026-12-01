@@ -25,14 +25,21 @@ service:
 #   appHost: account.wire.example
 
 # Some relevant environment options. For a comprehensive
-# list of available variables, please refer to:
-# https://github.com/wireapp/wire-web-config-wire/blob/master/wire-account/.env.defaults
+# list of available variables and their defaults, please refer to:
+# https://github.com/wireapp/wire-account/blob/dev/server/.env.defaults
+#
+# The image ships no environment-specific default: the URLs of the other
+# applications have to be set here, or the links to them are broken.
 #
 # NOTE: Without an empty dictionary, you will see warnings
 #       when overriding envVars
 envVars: {}
 # E.g.
 # envVars:
+#   URL_WEBAPP_BASE: "https://webapp.wire.example"
+#   URL_TEAMS_BASE: "https://teams.wire.example"
+#   URL_WEBSITE_BASE: "https://www.wire.example"
+#   URL_IMPRINT: "https://www.wire.example/imprint"
 #   FEATURE_ENABLE_DEBUG: "true"
 #   Set to "true" to replace [[hostname]] placeholders with the request's base domain
 #   ENABLE_DYNAMIC_HOSTNAME: "false"

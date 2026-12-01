@@ -55,21 +55,6 @@ updates:
       major-updates:
         update-types:
           - major
-  - package-ecosystem: npm
-    directory: '/app-config'
-    schedule:
-      interval: daily
-      time: '02:00'
-      timezone: 'Europe/Berlin'
-    cooldown:
-      default-days: 7
-    open-pull-requests-limit: 99
-    labels:
-      - 'type: chore 🧹'
-    groups:
-      major-updates:
-        update-types:
-          - major
 
   # Github actions
   - package-ecosystem: 'github-actions'

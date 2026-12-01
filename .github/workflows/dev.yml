@@ -30,11 +30,6 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
 
-      - name: Authenticate git clone
-        env:
-          GH_TOKEN: ${{ secrets.OTTO_THE_BOT_GH_TOKEN }}
-        run: printf 'machine github.com\n  login %s\n' "$GH_TOKEN" > ~/.netrc
-
       - name: Install JS dependencies
         run: yarn --immutable
 
@@ -49,12 +44,15 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/build.yml
-    secrets:
-      OTTO_THE_BOT_GH_TOKEN: ${{ secrets.OTTO_THE_BOT_GH_TOKEN }}
 
   image:
     name: Push the image
     needs: build
+    # No reviewers on this environment, so no pause: it gives the job the fixed OIDC
+    # subject repo:wireapp/wire-account:environment:quay-publication for the Quay
+    # robot, whatever the branch, and its deployment branches (dev, release/*) decide
+    # which branches may publish.
+    environment: quay-publication
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
@@ -88,13 +86,13 @@ jobs:
 
       - name: Login to quay.io with the OIDC token of the job
         id: quay
-        uses: wireapp/wire-rm-actions/quay-login@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/quay-login@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           robot: wire+gha_wire-account
 
       - name: Build and push the image
         id: push
-        uses: wireapp/wire-rm-actions/build-image@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/build-image@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           dockerfile: Dockerfile
           image: quay.io/wire/account
@@ -108,6 +106,11 @@ jobs:
     needs:
       - build
       - image
+    # No reviewers on this environment, so no pause: it gives the job the fixed OIDC
+    # subject repo:wireapp/wire-account:environment:quay-publication for the Quay
+    # robot, whatever the branch, and its deployment branches (dev, release/*) decide
+    # which branches may publish.
+    environment: quay-publication
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -121,20 +124,20 @@ jobs:
 
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: '3.12.2'
+          version: 'v4.3.0'
 
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
 
       - name: Login to quay.io with the OIDC token of the job
         id: quay
-        uses: wireapp/wire-rm-actions/quay-login@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/quay-login@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           robot: wire+gha_wire-account
           docker-login: 'false'
 
       - name: Publish the chart to the dev channel
         id: chart
-        uses: wireapp/wire-rm-actions/publish-chart@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/publish-chart@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           chart-path: charts/account-pages
           version: ${{ needs.build.outputs.version }}
@@ -146,7 +149,7 @@ jobs:
       - name: Write the dev release manifest
         id: manifest
         continue-on-error: true
-        uses: wireapp/wire-rm-actions/release-manifest@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-manifest@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: write
           manifest: ${{ runner.temp }}/release-manifest.json
@@ -164,11 +167,11 @@ jobs:
 
       - name: Declare the dev build to the release managers
         if: github.ref == 'refs/heads/dev'
-        uses: wireapp/wire-rm-actions/notify-rm@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/notify-rm@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
-          rm-staging-url: ${{ vars.RM_STAGING_URL }}
+          rm-staging-url: ${{ secrets.RM_STAGING_URL }}
           rm-staging-audience: wire-release-manager-staging
-          rm-prod-url: ${{ vars.RM_PROD_URL }}
+          rm-prod-url: ${{ secrets.RM_PROD_URL }}
           rm-prod-audience: wire-release-manager-prod
           component: account-pages
           version: ${{ needs.build.outputs.version }}

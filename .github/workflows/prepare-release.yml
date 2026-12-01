@@ -83,12 +83,26 @@ jobs:
       sha: ${{ steps.source.outputs.sha }}
 
     steps:
-      # First step, before any checkout: every input is matched against its
+      # The workflow file itself must come from dev or a release/X.Y line: a
+      # run dispatched from any other branch would execute that branch's copy
+      # of this workflow. Checked first, with a clear message, before the
+      # Quay OIDC trust and the release-publication environment refuse it.
+      - name: Require a release ref
+        env:
+          WORKFLOW_REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$WORKFLOW_REF" != "dev" && ! "$WORKFLOW_REF" =~ ^release/[0-9]+\.[0-9]+$ ]]; then
+            echo "error: run this workflow from dev or a release/X.Y branch (got '${WORKFLOW_REF}')." >&2
+            exit 1
+          fi
+
+      # Before any checkout: every input is matched against its
       # contract (ADR-0021 §1) before it is used in an API path, a ref, a file
       # name or a summary line.
       - name: Validate inputs
         id: inputs
-        uses: wireapp/wire-rm-actions/release-inputs@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-inputs@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           source-branch: ${{ inputs.source_branch }}
           type: ${{ inputs.type }}
@@ -98,7 +112,7 @@ jobs:
       # Before the checkout: a branch that does not exist (a release line not
       # cut yet) fails in seconds, the summary listing the release/* branches.
       - name: Verify source branch exists
-        uses: wireapp/wire-rm-actions/release-source@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-source@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: verify
           source-branch: ${{ inputs.source_branch }}
@@ -114,7 +128,7 @@ jobs:
       # not change the prepared candidate (ADR 0006 step 1).
       - name: Resolve source commit
         id: source
-        uses: wireapp/wire-rm-actions/release-source@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-source@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: resolve
           source-branch: ${{ inputs.source_branch }}
@@ -124,7 +138,7 @@ jobs:
       # GA or the first pre-release of a channel, the previous tag otherwise.
       - name: Compute target version
         id: version
-        uses: wireapp/wire-rm-actions/version@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/version@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: release
           source-branch: ${{ inputs.source_branch }}
@@ -135,7 +149,7 @@ jobs:
       # identifies the candidate while preparation is still in progress —
       # the run title cannot carry it, being fixed at dispatch time.
       - name: Summarise the candidate
-        uses: wireapp/wire-rm-actions/release-source@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-source@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: summary
           source-branch: ${{ inputs.source_branch }}
@@ -194,7 +208,7 @@ jobs:
 
       - name: Resolve release documents
         id: documents
-        uses: wireapp/wire-rm-actions/release-documents@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-documents@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           component: account-pages
           version: ${{ steps.version.outputs.version }}
@@ -203,7 +217,7 @@ jobs:
 
       - name: Check the compatibility file
         id: compatibility
-        uses: wireapp/wire-rm-actions/compatibility@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/compatibility@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           file: publication/compatibility.yaml
 
@@ -225,58 +239,19 @@ jobs:
       # and the GitHub-managed dynamic workflows (ADR 0006 Correction 4).
       # `force` only bypasses the checks gate, logged loudly.
       - name: CI gate
-        uses: wireapp/wire-rm-actions/ci-gate@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/ci-gate@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           version: ${{ steps.version.outputs.version }}
           source-commit: ${{ steps.source.outputs.sha }}
           force: ${{ steps.inputs.outputs.force }}
           checks-from: all
 
-      - name: Resolve config repository ref
-        id: config
-        run: |
-          set -euo pipefail
-          # Records the config repository identity in the release manifest as
-          # build metadata (ADR 0005 — config identity is tracked, but never
-          # folded into an artifact version).
-          #
-          # NOTE: this reads the `-main` entry, but it does NOT select it.
-          # `.copyconfigrc.js` chooses the config repository from the
-          # checked-out branch name, so what actually gets installed can differ
-          # from what is recorded here. Configuration *defaults* are unaffected
-          # — those come from the in-repo `server/.env.defaults.ci` template
-          # copied below, identically for every build type. Reconciling the
-          # recorded and installed config identity is tracked separately
-          # (ADR 0006, "Configuration defaults" open question).
-          dep=$(node -pe "require('./app-config/package.json').dependencies['wire-web-config-default-main']")
-          echo "repo=${dep%%#*}" >> "$GITHUB_OUTPUT"
-          echo "ref=${dep##*#}" >> "$GITHUB_OUTPUT"
-
-      - name: Authenticate git clone
-        env:
-          GH_TOKEN: ${{ secrets.OTTO_THE_BOT_GH_TOKEN }}
-        run: echo -e "machine github.com\n  login ${GH_TOKEN}" > ~/.netrc
-
-      - name: Resolve config commit
-        id: config_commit
-        run: |
-          set -euo pipefail
-          # `awk NR==1` rather than `| head -n1`: head exiting early can SIGPIPE
-          # awk, and under `pipefail` that aborts the step before the friendly
-          # error below is ever reached.
-          commit=$(git ls-remote "${{ steps.config.outputs.repo }}" "${{ steps.config.outputs.ref }}" | awk 'NR==1 {print $1}')
-          if [[ -z "$commit" ]]; then
-            echo "error: could not resolve config ref '${{ steps.config.outputs.ref }}' on ${{ steps.config.outputs.repo }}" >&2
-            exit 1
-          fi
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
-
       # The commits since the changelog base, in the release format. No
       # heading: the release title already carries the version and GitHub
       # renders the date.
       - name: Generate release notes
         id: changelog
-        uses: wireapp/wire-rm-actions/changelog@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/changelog@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           from-tag: ${{ steps.version.outputs.from-tag }}
           to-ref: ${{ steps.source.outputs.sha }}
@@ -296,9 +271,6 @@ jobs:
           DOCUMENTS_JSON: ${{ steps.documents.outputs.documents-json }}
           COMPATIBILITY_SHA256: ${{ steps.compatibility_copy.outputs.sha256 }}
           FROM_TAG: ${{ steps.version.outputs.from-tag }}
-          CONFIG_REPO: ${{ steps.config.outputs.repo }}
-          CONFIG_REF: ${{ steps.config.outputs.ref }}
-          CONFIG_COMMIT: ${{ steps.config_commit.outputs.commit }}
         run: |
           set -euo pipefail
           out="${RUNNER_TEMP}/release-inputs"
@@ -307,16 +279,13 @@ jobs:
           cp "$CHANGELOG_FILE" "$out/changelog.md"
 
           # The manifest `documents` (the shared action lists the note and the
-          # declaration, the compatibility file is added here) and `inputs` (the
-          # configuration repository, ADR 0005), as the compact JSON that
-          # release-manifest takes.
+          # declaration, the compatibility file is added here), as the compact
+          # JSON that release-manifest takes.
           documents_json=$(jq -c --arg sha "$COMPATIBILITY_SHA256" \
             '. + {compatibility: {file: "compatibility.yaml", sha256: $sha}}' <<<"$DOCUMENTS_JSON")
-          inputs_json=$(jq -cn --arg repository "$CONFIG_REPO" --arg ref "$CONFIG_REF" --arg commit "$CONFIG_COMMIT" \
-            '[{name: "config", repository: $repository, ref: $ref, commit: $commit}]')
           jq -n \
             --arg note_file "$NOTE_FILE" --arg note_path "$NOTE_PATH" --arg from_tag "$FROM_TAG" \
-            --arg documents_json "$documents_json" --arg inputs_json "$inputs_json" \
+            --arg documents_json "$documents_json" \
             '$ARGS.named' > "$out/values.json"
 
       - name: Upload the release inputs
@@ -329,8 +298,7 @@ jobs:
   # ── 2. BUILD ─────────────────────────────────────────────────────────────────
   # The bundle is built exactly once, by the workflow every build of this
   # repository uses, at the version computed above and from the commit that was
-  # resolved above (the branch is checked out, as the configuration repository
-  # is selected from its name, and must still be at that commit).
+  # resolved above (the branch is checked out and must still be at that commit).
   build:
     name: Build
     needs: prepare
@@ -342,8 +310,6 @@ jobs:
       expected_commit: ${{ needs.prepare.outputs.sha }}
       version: ${{ needs.prepare.outputs.version }}
       artifact_name: wire-account-candidate
-    secrets:
-      OTTO_THE_BOT_GH_TOKEN: ${{ secrets.OTTO_THE_BOT_GH_TOKEN }}
 
   # ── 3. CANDIDATE ─────────────────────────────────────────────────────────────
   # The Docker candidate image from the bundle that was built, the Helm chart
@@ -353,6 +319,11 @@ jobs:
     needs:
       - prepare
       - build
+    # No reviewers on this environment, so no pause: it gives the job the fixed OIDC
+    # subject repo:wireapp/wire-account:environment:quay-publication for the Quay
+    # robot, whatever the branch, and its deployment branches (dev, release/*) decide
+    # which branches may publish.
+    environment: quay-publication
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
@@ -387,7 +358,7 @@ jobs:
       # this job (ADR-0020). The robot token lasts one hour: obtained here, right before the push.
       - name: Login to quay.io with the OIDC token of the job
         id: quay
-        uses: wireapp/wire-rm-actions/quay-login@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/quay-login@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           robot: wire+gha_wire-account
 
@@ -417,7 +388,7 @@ jobs:
       # manifest of the candidate.
       - name: Push candidate Docker image
         id: docker
-        uses: wireapp/wire-rm-actions/build-image@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/build-image@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           dockerfile: Dockerfile
           image: quay.io/wire/account
@@ -431,7 +402,7 @@ jobs:
 
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: '3.12.2'
+          version: 'v4.3.0'
 
       - name: Package candidate Helm chart
         id: helm
@@ -457,14 +428,14 @@ jobs:
           echo "Candidate chart: $package_file (sha256 $sha256)"
 
       # Written by the shared action (ADR-0020 §2, wire.component-release-manifest/v1alpha1):
-      # source, inputs (the configuration repository), artifacts (image, chart and the
-      # deployment bundle), compatibility, build and documents. The account-pages keys of
+      # source, artifacts (image, chart and the deployment bundle), compatibility, build
+      # and documents. The build has no input other than the source. The account-pages keys of
       # the earlier manifests (`bundle`, `docker`, `helm`, `config_*`, ...) are gone: the
       # publication and deployment workflows read `artifacts[type=bundle]` and fall back
       # to `.bundle` for a release prepared before.
       - name: Write release manifest
         id: manifest
-        uses: wireapp/wire-rm-actions/release-manifest@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-manifest@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: write
           manifest: ${{ runner.temp }}/release-manifest.json
@@ -482,7 +453,6 @@ jobs:
           chart-sha256: ${{ steps.helm.outputs.sha256 }}
           compatibility-file: /tmp/release-inputs/compatibility.yaml
           documents-json: ${{ steps.values.outputs.documents_json }}
-          inputs-json: ${{ steps.values.outputs.inputs_json }}
           extra-artifacts-json: ${{ format('[{{"type":"bundle","file":"wire-account.zip","sha256":"{0}"}}]', needs.build.outputs.sha256) }}
 
       # The release body is composed here (it stays local: it embeds the note or links it,
@@ -606,7 +576,7 @@ jobs:
 
       # Repeated immediately before draft creation to reduce race exposure.
       - name: Check for existing release (pre-draft)
-        uses: wireapp/wire-rm-actions/ci-gate@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/ci-gate@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           version: ${{ needs.prepare.outputs.version }}
           checks-gate: false
@@ -617,7 +587,7 @@ jobs:
       # "Draft release ready" section of the run summary.
       - name: Create the draft release
         id: release
-        uses: wireapp/wire-rm-actions/draft-release@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/draft-release@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: create
           version: ${{ needs.prepare.outputs.version }}
@@ -625,7 +595,7 @@ jobs:
           title: v${{ needs.prepare.outputs.version }}
           body-file: ${{ steps.body.outputs.file }}
           assets: |
-            wire-account.zip
+            ${{ runner.temp }}/bundle/wire-account.zip
             ${{ steps.helm.outputs.package_path }}
             ${{ steps.manifest.outputs.manifest }}
             /tmp/release-inputs/release-note.md
@@ -679,9 +649,11 @@ jobs:
     # Passed explicitly, not via `secrets: inherit` — publication receives only
     # the credentials it uses (chart-repository AWS, the git token, the
     # wire-builds token and the Elastic Beanstalk keys for the staging
-    # deployment), never the repository's full secret set. Quay and the
-    # release managers take the OIDC token of the job.
+    # deployment) and the release manager URLs, never the repository's full
+    # secret set. Quay and the release managers take the OIDC token of the job.
     secrets:
+      RM_STAGING_URL: ${{ secrets.RM_STAGING_URL }}
+      RM_PROD_URL: ${{ secrets.RM_PROD_URL }}
       OTTO_THE_BOT_GH_TOKEN: ${{ secrets.OTTO_THE_BOT_GH_TOKEN }}
       CHARTS_WEBAPP_AUTOMATION_AWS_ACCESS_KEY_ID: ${{ secrets.CHARTS_WEBAPP_AUTOMATION_AWS_ACCESS_KEY_ID }}
       CHARTS_WEBAPP_AUTOMATION_AWS_SECRET_ACCESS_KEY: ${{ secrets.CHARTS_WEBAPP_AUTOMATION_AWS_SECRET_ACCESS_KEY }}
