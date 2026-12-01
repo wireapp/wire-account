@@ -440,6 +440,7 @@ jobs:
         with:
           chart-file: ${{ steps.verify.outputs.chart-path }}
           s3-repository: charts-webapp
+          aws-region: eu-west-1
           aws-access-key-id: ${{ secrets.CHARTS_WEBAPP_AUTOMATION_AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.CHARTS_WEBAPP_AUTOMATION_AWS_SECRET_ACCESS_KEY }}
 
