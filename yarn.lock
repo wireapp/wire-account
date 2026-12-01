@@ -4223,22 +4223,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@kwsites/file-exists@npm:^1.1.1":
-  version: 1.1.1
-  resolution: "@kwsites/file-exists@npm:1.1.1"
-  dependencies:
-    debug: ^4.1.1
-  checksum: 4ff945de7293285133aeae759caddc71e73c4a44a12fac710fdd4f574cce2671a3f89d8165fdb03d383cfc97f3f96f677d8de3c95133da3d0e12a123a23109fe
-  languageName: node
-  linkType: hard
-
-"@kwsites/promise-deferred@npm:^1.1.1":
-  version: 1.1.1
-  resolution: "@kwsites/promise-deferred@npm:1.1.1"
-  checksum: 07455477a0123d9a38afb503739eeff2c5424afa8d3dbdcc7f9502f13604488a4b1d9742fc7288832a52a6422cf1e1c0a1d51f69a39052f14d27c9a0420b6629
-  languageName: node
-  linkType: hard
-
 "@napi-rs/wasm-runtime@npm:^1.1.4":
   version: 1.2.3
   resolution: "@napi-rs/wasm-runtime@npm:1.2.3"
@@ -5137,22 +5121,6 @@ __metadata:
   version: 1.1.0
   resolution: "@rtsao/scc@npm:1.1.0"
   checksum: 17d04adf404e04c1e61391ed97bca5117d4c2767a76ae3e879390d6dec7b317fcae68afbf9e98badee075d0b64fa60f287729c4942021b4d19cd01db77385c01
-  languageName: node
-  linkType: hard
-
-"@simple-git/args-pathspec@npm:1.0.4, @simple-git/args-pathspec@npm:^1.0.4":
-  version: 1.0.4
-  resolution: "@simple-git/args-pathspec@npm:1.0.4"
-  checksum: 9d46cc712a7edd138a792be083e77c4843d8424165d02fddee2cdbb69d42b824f0a93fec5d0a37b2b78f6199f69e6686271fd9a5ae6dcb06df92588ff50ae659
-  languageName: node
-  linkType: hard
-
-"@simple-git/argv-parser@npm:3.0.0":
-  version: 3.0.0
-  resolution: "@simple-git/argv-parser@npm:3.0.0"
-  dependencies:
-    "@simple-git/args-pathspec": ^1.0.4
-  checksum: e63aa5a97c469f820d962acf71f89ed7a09cd654d3078e849ed7c32285255c15a23fbab8e19e98df5ab97a7b6f2971c7d07c686c5789a204e1f412213c3a3404
   languageName: node
   linkType: hard
 
@@ -8095,7 +8063,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"bluebird@npm:^3.0.6, bluebird@npm:^3.7.2":
+"bluebird@npm:^3.7.2":
   version: 3.7.2
   resolution: "bluebird@npm:3.7.2"
   checksum: 869417503c722e7dc54ca46715f70e15f4d9c602a423a02c825570862d12935be59ed9c7ba34a9b31f186c017c23cac6b54e35446f8353059c101da73eac22ef
@@ -8630,7 +8598,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"commander@npm:^2.20.0, commander@npm:^2.9.0":
+"commander@npm:^2.20.0":
   version: 2.20.3
   resolution: "commander@npm:2.20.3"
   checksum: ab8c07884e42c3a8dbc5dd9592c606176c7eb5c1ca5ff274bcf907039b2c41de3626f684ea75ccf4d361ba004bbaff1f577d5384c155f3871e456bdf27becf9e
@@ -8887,18 +8855,6 @@ __metadata:
   dependencies:
     ms: ^2.1.1
   checksum: b3d8c5940799914d30314b7c3304a43305fd0715581a919dacb8b3176d024a782062368405b47491516d2091d6462d4d11f2f4974a405048094f8bfebfa3071c
-  languageName: node
-  linkType: hard
-
-"debug@npm:^4.4.0":
-  version: 4.4.1
-  resolution: "debug@npm:4.4.1"
-  dependencies:
-    ms: ^2.1.3
-  peerDependenciesMeta:
-    supports-color:
-      optional: true
-  checksum: a43826a01cda685ee4cec00fb2d3322eaa90ccadbef60d9287debc2a886be3e835d9199c80070ede75a409ee57828c4c6cd80e4b154f2843f0dc95a570dc0729
   languageName: node
   linkType: hard
 
@@ -10738,20 +10694,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"generate-changelog@npm:1.8.0":
-  version: 1.8.0
-  resolution: "generate-changelog@npm:1.8.0"
-  dependencies:
-    bluebird: ^3.0.6
-    commander: ^2.9.0
-    github-url-from-git: ^1.4.0
-  bin:
-    changelog: ./bin/generate
-    generate-changelog: ./bin/generate
-  checksum: ad78b90334ad709f99bdd4efd7698eba74b638404ffbfa99846bdb29f32baca407b3ff87ac11fad9a2a0d2b70861f8183a736bc16779f281b7ad24ab6e9f7e37
-  languageName: node
-  linkType: hard
-
 "gensync@npm:^1.0.0-beta.2":
   version: 1.0.0-beta.2
   resolution: "gensync@npm:1.0.0-beta.2"
@@ -10934,13 +10876,6 @@ __metadata:
     es-errors: ^1.3.0
     get-intrinsic: ^1.2.6
   checksum: 655ed04db48ee65ef2ddbe096540d4405e79ba0a7f54225775fef43a7e2afcb93a77d141c5f05fdef0afce2eb93bcbfb3597142189d562ac167ff183582683cd
-  languageName: node
-  linkType: hard
-
-"github-url-from-git@npm:^1.4.0":
-  version: 1.5.0
-  resolution: "github-url-from-git@npm:1.5.0"
-  checksum: 928d401865f850e76dec5e604e8aad110c0e7c221362356830e5037332ec3d1c0678b6c0b2dbd6f4df0e8a34a9cd69f85dee1d4c5256bd465b5e61a1c758d23c
   languageName: node
   linkType: hard
 
@@ -15849,19 +15784,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"simple-git@npm:4.1.0":
-  version: 4.1.0
-  resolution: "simple-git@npm:4.1.0"
-  dependencies:
-    "@kwsites/file-exists": ^1.1.1
-    "@kwsites/promise-deferred": ^1.1.1
-    "@simple-git/args-pathspec": 1.0.4
-    "@simple-git/argv-parser": 3.0.0
-    debug: ^4.4.0
-  checksum: 4974715c0b784dadc27b58c19c5fcda7b695578ed4872c209fbc61157362887806ae2868cb3752c90f14f4b8b3c16421dd761f698e7d483eb1ef4bd713d8c31f
-  languageName: node
-  linkType: hard
-
 "simple-html-tokenizer@npm:^0.1.1":
   version: 0.1.1
   resolution: "simple-html-tokenizer@npm:0.1.1"
@@ -17916,7 +17838,6 @@ __metadata:
     eslint-plugin-simple-import-sort: 8.0.0
     eslint-plugin-sort-keys-fix: 1.1.2
     fs-extra: 11.4.1
-    generate-changelog: 1.8.0
     husky: 4.3.8
     i18next: 25.10.9
     i18next-browser-languagedetector: 8.3.1
@@ -17934,7 +17855,6 @@ __metadata:
     react-i18next: 11.18.6
     react-router: 7.18.5
     react-router-dom: 6.30.6
-    simple-git: 4.1.0
     sort-json: 2.0.1
     svg-inline-loader: 0.8.2
     terser-webpack-plugin: 5.6.1

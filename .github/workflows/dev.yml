@@ -48,6 +48,11 @@ jobs:
   image:
     name: Push the image
     needs: build
+    # No reviewers on this environment, so no pause: it gives the job the fixed OIDC
+    # subject repo:wireapp/wire-account:environment:quay-publication for the Quay
+    # robot, whatever the branch, and its deployment branches (dev, release/*) decide
+    # which branches may publish.
+    environment: quay-publication
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
@@ -101,6 +106,11 @@ jobs:
     needs:
       - build
       - image
+    # No reviewers on this environment, so no pause: it gives the job the fixed OIDC
+    # subject repo:wireapp/wire-account:environment:quay-publication for the Quay
+    # robot, whatever the branch, and its deployment branches (dev, release/*) decide
+    # which branches may publish.
+    environment: quay-publication
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
