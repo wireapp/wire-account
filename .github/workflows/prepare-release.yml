@@ -102,7 +102,7 @@ jobs:
       # name or a summary line.
       - name: Validate inputs
         id: inputs
-        uses: wireapp/wire-rm-actions/release-inputs@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-inputs@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           source-branch: ${{ inputs.source_branch }}
           type: ${{ inputs.type }}
@@ -112,7 +112,7 @@ jobs:
       # Before the checkout: a branch that does not exist (a release line not
       # cut yet) fails in seconds, the summary listing the release/* branches.
       - name: Verify source branch exists
-        uses: wireapp/wire-rm-actions/release-source@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-source@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: verify
           source-branch: ${{ inputs.source_branch }}
@@ -128,7 +128,7 @@ jobs:
       # not change the prepared candidate (ADR 0006 step 1).
       - name: Resolve source commit
         id: source
-        uses: wireapp/wire-rm-actions/release-source@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-source@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: resolve
           source-branch: ${{ inputs.source_branch }}
@@ -138,7 +138,7 @@ jobs:
       # GA or the first pre-release of a channel, the previous tag otherwise.
       - name: Compute target version
         id: version
-        uses: wireapp/wire-rm-actions/version@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/version@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: release
           source-branch: ${{ inputs.source_branch }}
@@ -149,7 +149,7 @@ jobs:
       # identifies the candidate while preparation is still in progress —
       # the run title cannot carry it, being fixed at dispatch time.
       - name: Summarise the candidate
-        uses: wireapp/wire-rm-actions/release-source@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-source@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: summary
           source-branch: ${{ inputs.source_branch }}
@@ -208,7 +208,7 @@ jobs:
 
       - name: Resolve release documents
         id: documents
-        uses: wireapp/wire-rm-actions/release-documents@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-documents@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           component: account-pages
           version: ${{ steps.version.outputs.version }}
@@ -217,7 +217,7 @@ jobs:
 
       - name: Check the compatibility file
         id: compatibility
-        uses: wireapp/wire-rm-actions/compatibility@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/compatibility@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           file: publication/compatibility.yaml
 
@@ -239,7 +239,7 @@ jobs:
       # and the GitHub-managed dynamic workflows (ADR 0006 Correction 4).
       # `force` only bypasses the checks gate, logged loudly.
       - name: CI gate
-        uses: wireapp/wire-rm-actions/ci-gate@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/ci-gate@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           version: ${{ steps.version.outputs.version }}
           source-commit: ${{ steps.source.outputs.sha }}
@@ -251,7 +251,7 @@ jobs:
       # renders the date.
       - name: Generate release notes
         id: changelog
-        uses: wireapp/wire-rm-actions/changelog@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/changelog@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           from-tag: ${{ steps.version.outputs.from-tag }}
           to-ref: ${{ steps.source.outputs.sha }}
@@ -353,7 +353,7 @@ jobs:
       # this job (ADR-0020). The robot token lasts one hour: obtained here, right before the push.
       - name: Login to quay.io with the OIDC token of the job
         id: quay
-        uses: wireapp/wire-rm-actions/quay-login@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/quay-login@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           robot: wire+gha_wire-account
 
@@ -383,7 +383,7 @@ jobs:
       # manifest of the candidate.
       - name: Push candidate Docker image
         id: docker
-        uses: wireapp/wire-rm-actions/build-image@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/build-image@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           dockerfile: Dockerfile
           image: quay.io/wire/account
@@ -397,7 +397,7 @@ jobs:
 
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: '3.12.2'
+          version: 'v4.3.0'
 
       - name: Package candidate Helm chart
         id: helm
@@ -430,7 +430,7 @@ jobs:
       # to `.bundle` for a release prepared before.
       - name: Write release manifest
         id: manifest
-        uses: wireapp/wire-rm-actions/release-manifest@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-manifest@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: write
           manifest: ${{ runner.temp }}/release-manifest.json
@@ -571,7 +571,7 @@ jobs:
 
       # Repeated immediately before draft creation to reduce race exposure.
       - name: Check for existing release (pre-draft)
-        uses: wireapp/wire-rm-actions/ci-gate@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/ci-gate@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           version: ${{ needs.prepare.outputs.version }}
           checks-gate: false
@@ -582,7 +582,7 @@ jobs:
       # "Draft release ready" section of the run summary.
       - name: Create the draft release
         id: release
-        uses: wireapp/wire-rm-actions/draft-release@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/draft-release@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           mode: create
           version: ${{ needs.prepare.outputs.version }}
@@ -644,9 +644,11 @@ jobs:
     # Passed explicitly, not via `secrets: inherit` — publication receives only
     # the credentials it uses (chart-repository AWS, the git token, the
     # wire-builds token and the Elastic Beanstalk keys for the staging
-    # deployment), never the repository's full secret set. Quay and the
-    # release managers take the OIDC token of the job.
+    # deployment) and the release manager URLs, never the repository's full
+    # secret set. Quay and the release managers take the OIDC token of the job.
     secrets:
+      RM_STAGING_URL: ${{ secrets.RM_STAGING_URL }}
+      RM_PROD_URL: ${{ secrets.RM_PROD_URL }}
       OTTO_THE_BOT_GH_TOKEN: ${{ secrets.OTTO_THE_BOT_GH_TOKEN }}
       CHARTS_WEBAPP_AUTOMATION_AWS_ACCESS_KEY_ID: ${{ secrets.CHARTS_WEBAPP_AUTOMATION_AWS_ACCESS_KEY_ID }}
       CHARTS_WEBAPP_AUTOMATION_AWS_SECRET_ACCESS_KEY: ${{ secrets.CHARTS_WEBAPP_AUTOMATION_AWS_SECRET_ACCESS_KEY }}

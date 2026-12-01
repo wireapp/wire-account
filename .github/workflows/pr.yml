@@ -75,13 +75,13 @@ jobs:
 
       - name: Compatibility
         if: steps.touched.outputs.touched == 'true'
-        uses: wireapp/wire-rm-actions/compatibility@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/compatibility@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           file: publication/compatibility.yaml
 
       - name: Declaration
         if: steps.touched.outputs.touched == 'true'
-        uses: wireapp/wire-rm-actions/release-declaration@813f008b900b1ad3284502f97cac343d80b1836b # v0.1.0
+        uses: wireapp/wire-rm-actions/release-declaration@1879eef853f3b9c5d55872c9fcfe04583db9d9bf # v0.2.0
         with:
           file: publication/declaration.json
           component: account-pages
