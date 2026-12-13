@@ -15,11 +15,8 @@ yarn-error.log
 wire-account.zip
 /coverage
 
-# Configuration imported from https://github.com/wireapp/wire-web-config-default/
+# Local configuration overrides
 .env
-.env.defaults
-/config
-resource
 
 # yarn 2 - not using zero-installs
 .pnp.*

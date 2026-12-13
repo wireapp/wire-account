@@ -50,7 +50,7 @@ function readFile(path: string, fallback?: string): string {
 const nodeEnvironment = process.env.NODE_ENV || 'production';
 
 const defaultCSP = {
-  connectSrc: ["'self'", 'https://*.wire.com', 'https://*.zinfra.io'],
+  connectSrc: ["'self'"],
   defaultSrc: ["'self'"],
   fontSrc: ["'self'"],
   frameSrc: ["'self'"],
@@ -80,7 +80,7 @@ function mergedCSP(): Record<string, Iterable<string>> {
   const csp = {
     connectSrc: [
       ...defaultCSP.connectSrc,
-      process.env.BACKEND_REST,
+      ...(process.env.BACKEND_REST ? [process.env.BACKEND_REST] : []),
       ...parseCommaSeparatedList(process.env.CSP_EXTRA_CONNECT_SRC),
     ],
     defaultSrc: [...defaultCSP.defaultSrc, ...parseCommaSeparatedList(process.env.CSP_EXTRA_DEFAULT_SRC)],

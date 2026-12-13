@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "wire.component-release/v1alpha2",
+  "component": "account-pages",
+  "version": "2.11.4",
+  "summary": "Updates third-party libraries and no longer declares nginx-ingress-services as a required component. No configuration change since 2.11.3.",
+  "upgrade_from": ">=2.10.0",
+  "changes": [
+    {
+      "kind": "changed",
+      "description": "Third-party libraries are updated: react-router moves from 7.18.2 to 7.18.5, webpack-dev-middleware from 7.4.5 to 7.4.6 and cross-spawn from 7.0.5 to 7.1.2.",
+      "breaking": false,
+      "links": ["https://github.com/wireapp/wire-account/pull/6607", "https://github.com/wireapp/wire-account/pull/6609", "https://github.com/wireapp/wire-account/pull/6608"]
+    },
+    {
+      "kind": "changed",
+      "description": "The compatibility file no longer lists nginx-ingress-services as a required component: the ingress of the account host can be provided by another component.",
+      "breaking": false,
+      "links": ["https://github.com/wireapp/wire-account/pull/6615"]
+    }
+  ],
+  "migrations": [],
+  "configuration": []
+}
