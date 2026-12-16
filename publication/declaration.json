@@ -1,21 +1,27 @@
 {
   "schemaVersion": "wire.component-release/v1alpha2",
   "component": "account-pages",
-  "version": "2.11.4",
-  "summary": "Updates third-party libraries and no longer declares nginx-ingress-services as a required component. No configuration change since 2.11.3.",
-  "upgrade_from": ">=2.10.0",
+  "version": "2.12.0",
+  "summary": "Adds a landing page for meeting links, which need a backend offering API version 19. Nothing to do before upgrading.",
+  "upgrade_from": ">=2.11.0",
   "changes": [
     {
-      "kind": "changed",
-      "description": "Third-party libraries are updated: react-router moves from 7.18.2 to 7.18.5, webpack-dev-middleware from 7.4.5 to 7.4.6 and cross-spawn from 7.0.5 to 7.1.2.",
+      "kind": "added",
+      "description": "A meeting link opens a landing page that checks the link and offers to join in the Wire app or in the browser, as a temporary guest for someone without an account.",
       "breaking": false,
-      "links": ["https://github.com/wireapp/wire-account/pull/6607", "https://github.com/wireapp/wire-account/pull/6609", "https://github.com/wireapp/wire-account/pull/6608"]
+      "links": [
+        "https://github.com/wireapp/wire-account/pull/6531",
+        "https://github.com/wireapp/wire-account/commit/3d7e93b14e1068c1d1046d7f248f2006970e3c7a",
+        "https://github.com/wireapp/wire-account/commit/dd403742dd6dfa6b583b86054b9ff6823a5add4c",
+        "https://github.com/wireapp/wire-account/commit/1740cc0cfbceadf1fecf6c513b9301c197dae193",
+        "https://github.com/wireapp/wire-account/commit/c9fdcfade8c3a9ddc2c085eafd66b9606b55703e"
+      ]
     },
     {
       "kind": "changed",
-      "description": "The compatibility file no longer lists nginx-ingress-services as a required component: the ingress of the account host can be provided by another component.",
+      "description": "The account pages accept backend API versions up to 19 instead of 12; on a backend below 19, the meeting page says that meeting links are unavailable and the other pages are unaffected.",
       "breaking": false,
-      "links": ["https://github.com/wireapp/wire-account/pull/6615"]
+      "links": ["https://github.com/wireapp/wire-account/pull/6531", "https://github.com/wireapp/wire-account/commit/dd403742dd6dfa6b583b86054b9ff6823a5add4c"]
     }
   ],
   "migrations": [],
