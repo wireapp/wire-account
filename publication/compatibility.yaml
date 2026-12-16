@@ -2,9 +2,9 @@ providesApis: []
 
 consumesApis:
   - api: wire-server/client-api
-    versions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    versions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     class: mandatory
-    reason: Account verification, password reset and account deletion; the client negotiates the highest common version through /api-version.
+    reason: Account verification, password reset, account deletion and the meeting link check; the client negotiates the highest common version through /api-version, and meeting links need version 19.
 
 dependsOn:
   - platform: kubernetes
