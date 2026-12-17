@@ -1,31 +1,48 @@
 name: Dependabot auto-merge
-on: pull_request_target
 
-permissions:
-  pull-requests: write
-  contents: write
+# Approves the minor and patch updates Dependabot opens, then turns on auto-merge:
+# they merge once the required checks pass. Major updates stay for a person.
+#
+# It runs on pull_request, not pull_request_target, so it runs from the pull
+# request's own branch and never sees the Actions secrets. A run Dependabot
+# triggers reads the Dependabot secrets instead: WEBTEAM_AUTOMERGE_TOKEN must be
+# set there. It is a person or bot token, not the job's GITHUB_TOKEN: the job's
+# token may not approve, and a merge made with it would not start the dev workflow.
+
+on:
+  pull_request:
+    branches: [dev]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  activate-auto-merge:
-    runs-on: ubuntu-latest
-    if: ${{github.actor == 'dependabot[bot]' || github.actor == 'otto-the-bot'}}
+  auto-merge:
+    name: Approve and auto-merge
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - name: Dependabot metadata
-        id: dependabot-metadata
+        id: metadata
         uses: dependabot/fetch-metadata@21025c705c08248db411dc16f3619e6b5f9ea21a # v2.5.0
-        with:
-          github-token: '${{secrets.WEBTEAM_AUTOMERGE_TOKEN}}'
 
-      - name: Approve a PR
-        if: ${{ github.actor == 'otto-the-bot' || (github.actor == 'dependabot[bot]' && steps.dependabot-metadata.outputs.update-type != 'version-update:semver-major') }}
-        run: gh pr review --approve "$PR_URL"
+      - name: Approve and enable auto-merge
+        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
         env:
-          PR_URL: ${{github.event.pull_request.html_url}}
-          GITHUB_TOKEN: '${{secrets.WEBTEAM_AUTOMERGE_TOKEN}}'
-
-      - name: Enable auto-merge for Dependabot PRs
-        if: ${{ github.actor == 'otto-the-bot' || (github.actor == 'dependabot[bot]' && steps.dependabot-metadata.outputs.update-type != 'version-update:semver-major') }}
-        run: gh pr merge --auto --squash "$PR_URL"
-        env:
-          PR_URL: ${{github.event.pull_request.html_url}}
-          GITHUB_TOKEN: '${{secrets.WEBTEAM_AUTOMERGE_TOKEN}}'
+          GH_TOKEN: ${{ secrets.WEBTEAM_AUTOMERGE_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "error: WEBTEAM_AUTOMERGE_TOKEN is not set in the Dependabot secrets" >&2
+            exit 1
+          fi
+          gh pr review --approve "$PR_URL"
+          gh pr merge --auto --squash "$PR_URL"

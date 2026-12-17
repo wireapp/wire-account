@@ -105,13 +105,13 @@ Always give `release_version`: left empty, the workflow builds from the source o
 
 The English source is [`src/i18n/en-US.json`](src/i18n/en-US.json). Translations are managed on [Crowdin](https://crowdin.com/translate/wire-account/all/en-en).
 
-The `Download translations` workflow runs daily: it uploads the sources, downloads the translations that are ready and opens a pull request.
+The `Download translations` workflow runs daily, and can be started by hand: it uploads the sources, downloads the translations that are ready and pushes them to the `translations` branch, which updates the open pull request into `dev`. GitHub Actions may not open pull requests in this repository: when none is open, open it with `gh pr create --head translations --base dev`.
 
 To add a string:
 
 1. Add the string variable and text to `src/i18n/en-US.json`.
 1. Merge it to `dev`: the next daily run uploads it to Crowdin.
 1. Add and approve the translation on Crowdin.
-1. Merge the pull request opened by the next run.
+1. Merge the translations pull request once the next run has updated it.
 
 To upload without waiting for the daily run, put a `keys/crowdin.yaml` with `api_key` and `api_token` in place and run `yarn translate:upload`. `yarn translate:download` pulls the translations down locally.

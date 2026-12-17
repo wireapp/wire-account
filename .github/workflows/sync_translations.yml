@@ -3,23 +3,38 @@ name: Download translations
 on:
   schedule:
     - cron: '0 8 * * *'
+  workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
+
+concurrency:
+  group: sync-translations
+  cancel-in-progress: false
 
 jobs:
   download_translations:
-    runs-on: ubuntu-latest
-
+    name: Download translations
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
+      # Uploads the en-US sources, downloads the translations and force-pushes them to
+      # the `translations` branch, then opens the pull request into dev if none is open.
+      # The action pushes with its own token, so the checkout keeps no credentials.
+      # GitHub Actions may not create pull requests in this repository: once the
+      # translations pull request is merged, open the next one by hand
+      # (gh pr create --head translations --base dev); later runs only update it.
       - name: Download translations
         uses: crowdin/github-action@8f01d54f70f1713ee3f09d82c2bbb2daeac28689 # v2.17.1
         env:
-          GITHUB_TOKEN: ${{github.token}}
+          GITHUB_TOKEN: ${{ github.token }}
           CROWDIN_PROJECT_ID: 342361
         with:
           upload_sources: true
@@ -28,9 +43,10 @@ jobs:
           push_translations: true
           create_pull_request: true
           localization_branch_name: 'translations'
+          pull_request_base_branch_name: dev
           pull_request_title: 'chore: Update translations'
           commit_message: 'chore: Update translations'
-          token: ${{secrets.WEBTEAM_CROWDIN_TOKEN}}
+          token: ${{ secrets.WEBTEAM_CROWDIN_TOKEN }}
           source: '/src/i18n/en-US.json'
           translation: '/src/i18n/%locale%.json'
           base_path: '.'
