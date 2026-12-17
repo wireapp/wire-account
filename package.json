@@ -100,9 +100,8 @@
   },
   "scripts": {
     "build:server": "cd server && yarn build",
-    "bundle:prod": "yarn build:server && cross-env-shell NODE_ENV=production yarn clean && yarn webpack && node bin/version_file.js && node bin/deployment_archive.js",
-    "bundle:staging": "yarn build:server && cross-env-shell BABEL_ENV=development NODE_ENV=production yarn clean && yarn webpack && node bin/version_file.js && node bin/deployment_archive.js",
-    "clean": "exit 0",
+    "bundle:prod": "yarn build:server && yarn webpack && node bin/version_file.js && node bin/deployment_archive.js",
+    "bundle:staging": "yarn build:server && yarn webpack && node bin/version_file.js && node bin/deployment_archive.js",
     "fix:code": "yarn lint:code --fix",
     "fix:other": "yarn prettier --write",
     "fix": "yarn fix:other && yarn fix:code",

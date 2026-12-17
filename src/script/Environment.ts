@@ -23,16 +23,12 @@ declare global {
   interface Window {
     wire: {
       env: {
-        APP_BASE: string;
         APP_NAME: string;
         BACKEND_REST: string;
         IS_SELF_HOSTED: boolean;
-        BACKEND_WS: string;
         BRAND_NAME: string;
         ENVIRONMENT: string;
         NEW_PASSWORD_MINIMUM_LENGTH: number;
-        RAYGUN_API_KEY: string;
-        STRIPE_API_KEY: string;
         COUNTLY_SERVER_URL: string;
         COUNTLY_API_KEY: string;
         URL: {
@@ -43,8 +39,6 @@ declare global {
           DOWNLOAD_WINDOWS_BASE: string;
           IMPRINT: string;
           OPEN_GRAPH_IMAGE: string;
-          REDIRECT_CONVERSATION_JOIN_BASE: string;
-          REDIRECT_RESET_BASE: string;
           REDIRECT_START_SSO_BASE: string;
           REDIRECT_VERIFY_BASE: string;
           SUPPORT_BASE: string;
@@ -73,9 +67,6 @@ export function isEnvironment(environment: string) {
   return window.wire.env.ENVIRONMENT === String(environment).toLowerCase();
 }
 
-export const DEFAULT_TRANSITION_DURATION = 300;
-
-export const APP_BASE = window.wire.env.APP_BASE;
 export const APP_NAME = window.wire.env.APP_NAME;
 export const BRAND_NAME = window.wire.env.BRAND_NAME;
 export const FEATURE_ENABLE_DEBUG = window.wire.env.FEATURE.ENABLE_DEBUG;
@@ -96,10 +87,7 @@ export const DOWNLOAD_IOS_URL = window.wire.env.URL.DOWNLOAD_IOS_BASE;
 export const DOWNLOAD_OSX_URL = window.wire.env.URL.DOWNLOAD_OSX_BASE;
 export const DOWNLOAD_WINDOWS_URL = window.wire.env.URL.DOWNLOAD_WINDOWS_BASE;
 export const IMPRINT_URL = window.wire.env.URL.IMPRINT;
-export const OPEN_GRAPH_IURL = window.wire.env.URL.OPEN_GRAPH_IMAGE;
 export const WIRE_APP_SCHEME = 'wire://';
-export const REDIRECT_RESET_URL = window.wire.env.URL.REDIRECT_RESET_BASE;
-export const REDIRECT_START_SSO_URL = window.wire.env.URL.REDIRECT_START_SSO_BASE;
 export const REDIRECT_VERIFY_URL = window.wire.env.URL.REDIRECT_VERIFY_BASE;
 export const SUPPORT_URL = window.wire.env.URL.SUPPORT_BASE;
 export const TEAMS_URL = window.wire.env.URL.TEAMS_BASE;
