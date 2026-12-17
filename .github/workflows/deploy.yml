@@ -11,7 +11,7 @@ on:
           - wire-account-staging-node22
           - wire-account-prod-node22
       release_version:
-        description: 'Explicit release version to deploy (X.Y.Z or X.Y.Z-<channel>.N). Required to deploy a draft candidate, which has no tag ref. Leave empty to build from source, unless dispatched against a release tag.'
+        description: 'Explicit release version to deploy (X.Y.Z or X.Y.Z-<channel>.N). Required to deploy a draft candidate, which has no tag ref. Leave empty to build from source (staging only), unless dispatched against a release tag.'
         type: string
         required: false
       confirm_prod:
@@ -27,7 +27,8 @@ jobs:
   # A prepared or published release is deployed by consuming its artifacts, not
   # by rebuilding source. Resolution order: explicit release_version input (the
   # only way to reach a draft candidate, which has no tag ref) → dispatch ref
-  # matching a release tag → otherwise build from source.
+  # matching a release tag → otherwise build from source. Production only takes
+  # a release: a source build never went through the release manager approval.
   resolve-mode:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -44,6 +45,7 @@ jobs:
           # cannot be interpolated into the script as shell code.
           RELEASE_VERSION: ${{ inputs.release_version }}
           REF_NAME: ${{ github.ref_name }}
+          TARGET_ENV: ${{ inputs.environment }}
         run: |
           set -euo pipefail
           # Tolerate an operator typing either "2.12.0" or "v2.12.0".
@@ -64,6 +66,10 @@ jobs:
             echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
             echo "Deploy mode: release (dispatched against tag $ref_name)"
           else
+            if [[ "$TARGET_ENV" == "wire-account-prod-node22" ]]; then
+              echo "error: production only deploys a published release: set release_version, or dispatch against a v tag. Source builds go to staging only." >&2
+              exit 1
+            fi
             echo "mode=source" >> "$GITHUB_OUTPUT"
             echo "version=" >> "$GITHUB_OUTPUT"
             echo "Deploy mode: source"
