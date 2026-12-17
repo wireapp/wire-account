@@ -9,20 +9,21 @@ resources:
     cpu: "1"
 image:
   repository: quay.io/wire/account
-  # tag: "2.2.1-v0.28.21-0-6bfd7c5"
+  # A published chart carries its release version as appVersion, which is the
+  # default tag. To run another image, set `tag`, or `digest` (sha256:...),
+  # which wins over the tag.
+  # tag: ""
+  # digest: ""
 service:
-  https:
-    externalPort: 443
   http:
     internalPort: 8080
 
-## The following has to be provided to deploy this chart
-
-#config:
-#  externalUrls:
-#   backendRest: nginz-https.wire.example
-#   backendWebsocket: nginz-ssl.wire.example
-#   appHost: account.wire.example
+# Required: the public hosts of the backend REST API and of these pages,
+# without the scheme (https:// is added).
+config:
+  externalUrls:
+    backendRest: "" # e.g. nginz-https.wire.example
+    appHost: "" # e.g. account.wire.example
 
 # Some relevant environment options. For a comprehensive
 # list of available variables and their defaults, please refer to:
