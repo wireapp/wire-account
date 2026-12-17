@@ -1,16 +1,8 @@
-*.mo
-*.pyc
-*.pyo
 .DS_Store
-.Icon
 /.idea
-app/version
 server/dist/*
 keys
 node_modules
-temp
-npm-debug.log
-package-lock.json
 yarn-error.log
 wire-account.zip
 /coverage
@@ -30,8 +22,8 @@ wire-account.zip
 # yarn 2 - not using zero-installs
 server/.pnp.*
 server/.yarn/*
-server/!.yarn/patches
-server/!.yarn/plugins
-server/!.yarn/releases
-server/!.yarn/sdks
-server/!.yarn/versions
+!server/.yarn/patches
+!server/.yarn/plugins
+!server/.yarn/releases
+!server/.yarn/sdks
+!server/.yarn/versions

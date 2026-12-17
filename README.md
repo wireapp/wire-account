@@ -1,6 +1,6 @@
 # wire-account
 
-> For account verifications and forgotten passwords.
+> The Wire account pages: email verification, password reset, account deletion, invitations, conversation and meeting join links.
 
 ## Build Instructions
 
@@ -43,7 +43,7 @@ With the Helm chart they go in `envVars`, on Elastic Beanstalk in the environmen
 | Pull request to `dev` or `release/*` | `PR` | Lint and test. When the PR touches `publication/`, also checks the three publication files. |
 | Push to `dev` | `Dev` | Lint, test, build, push the image and the chart as a dev build, declare it to the release managers. Nothing is deployed. |
 | Manual | `Prepare release` and `Publish release` | Cut a release, see [Release flow](#release-flow). |
-| Manual | `Deploy` | Deploy to an Elastic Beanstalk environment (`wire-account-staging-node22` or `wire-account-prod-node22`). Give `release_version` to deploy the artifacts of a prepared or published release instead of rebuilding from source. Production also needs `confirm_prod`. |
+| Manual | `Deploy` | Deploy to an Elastic Beanstalk environment (`wire-account-staging-node22` or `wire-account-prod-node22`). Give `release_version` to deploy the artifacts of a prepared or published release; left empty, it builds from source, on staging only. Production takes only a published release, and also needs `confirm_prod`. |
 
 There is no deployment triggered by a branch name any more, and the `main` and `staging` branches are not part of the flow.
 
@@ -51,7 +51,7 @@ There is no deployment triggered by a branch name any more, and the `main` and `
 
 A release is cut entirely by CI, from `dev` or from a maintained `release/X.Y` line. The version is **computed** by CI from the latest release, the channel and the bump: it is never typed by hand, there is no `npm version`, no tag to push and no branch to merge. The artifacts are built once, then promoted by digest, never rebuilt.
 
-The full contract (versions, the `publication/` folder, what each step checks, repository settings) is in the release documentation of `wire-rm-actions`: [Releasing a component](https://github.com/wireapp/wire-rm-actions/blob/main/docs/releasing.md).
+The full contract (versions, the `publication/` folder, what each step checks, repository settings) is in the release documentation of `wire-rm-actions`, at the version the workflows pin: [Releasing a component](https://github.com/wireapp/wire-rm-actions/blob/v0.2.0/docs/releasing.md).
 
 ### 1. Prepare the publication documents
 
@@ -99,7 +99,7 @@ Publishing a release never deploys to production. Once the GA is validated on st
 - `release_version`: the GA version, `X.Y.Z`
 - `confirm_prod`: `true`
 
-Always give `release_version`: left empty, the workflow builds from the source of the ref instead of deploying the published bundle. A draft candidate cannot be deployed to production.
+Without `release_version`, the run fails, unless it is dispatched against the `vX.Y.Z` tag: production only deploys a published release, never a build from source or a draft candidate.
 
 ## Translations
 

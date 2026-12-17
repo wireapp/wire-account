@@ -36,9 +36,9 @@ spec:
         {{- end }}
         env:
           - name: BACKEND_REST
-            value: https://{{ .Values.config.externalUrls.backendRest }}
+            value: https://{{ required "config.externalUrls.backendRest is required: the backend REST host, without https://" .Values.config.externalUrls.backendRest }}
           - name: APP_BASE
-            value: https://{{ .Values.config.externalUrls.appHost }}
+            value: https://{{ required "config.externalUrls.appHost is required: the host of the account pages, without https://" .Values.config.externalUrls.appHost }}
       {{- range $key, $val := .Values.envVars }}
           - name: {{ $key }}
             value: {{ $val | quote }}
