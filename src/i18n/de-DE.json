@@ -70,6 +70,19 @@
     "titleBot": "Bot bestätigen",
     "titleEmail": "Konto bestätigen"
   },
+  "meetingJoin": {
+    "title": "Sie wurden zu einem Meeting eingeladen",
+    "conversationLocation": "Das Meeting findet auf {{domain}} statt",
+    "cannotJoinOnMobile": "Im Moment können Sie auf Ihrem Mobilgerät nicht an diesem Meeting teilnehmen. Bitte öffnen Sie diesen Link stattdessen auf Ihrem Desktop.",
+    "wirelessHeadline": "Sie haben kein {{brandName}}-Benutzerkonto? Sie können als temporärer Gast über Ihren Browser an dieser Besprechung teilnehmen.",
+    "invalidHeadline": "Meeting-Link ist ungültig",
+    "invalidDescription": "Dieser Meeting-Link ist abgelaufen oder ist nicht mehr gültig.",
+    "checkFailedHeadline": "Meeting-Link kann nicht überprüft werden",
+    "checkFailedDescription": "Überprüfen Sie bitte Ihre Verbindung und versuchen Sie es erneut.",
+    "retry": "Erneut versuchen",
+    "unsupportedHeadline": "Meeting-Links sind nicht verfügbar",
+    "unsupportedDescription": "Dieser Server unterstützt die Teilnahme an Meetings nicht über einen Link."
+  },
   "conversationJoin": {
     "loading": "Link wird überprüft…",
     "description": "Audio- und Videokonferenzen, Textnachrichten, Teilen von Dateien und Bildschirmfreigabe – alles Ende-zu-Ende verschlüsselt.",
